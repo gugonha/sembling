@@ -12,21 +12,15 @@ namespace GugoPilip
     internal class Buff_PastEmbers
     {
         public static BUFF_UNIQUE_KEYWORD Past_Embers = Lethe.Patches.CustomBuffs.ParseBuffUniqueKeyword("pastembersphil");
-        public static int ExtraBurnInflictedThisTurn = 0;
-
-        [HarmonyPatch(typeof(BattleObjectManager), nameof(BattleObjectManager.OnRoundStart_Model))]
-        [HarmonyPostfix]
-        private static void resetadders()
-        {
-            ExtraBurnInflictedThisTurn = 0;
-        }
 
         [HarmonyPatch(typeof(BuffModel), nameof(BuffModel.OnRoundStart_After_Event))] // patching Class BuffModel, targeting the specific method GetMinSpeedAdder
         [HarmonyPostfix]
         private static void Lose10SPRoundStart(BattleUnitModel unit, BATTLE_EVENT_TIMING timing, BuffModel __instance)
         {
             if (__instance.GetMainKeyword() != Past_Embers) { return; }
-            unit.TakeMpDamage(null, 10, timing, DAMAGE_SOURCE_TYPE.BUFF, out int _);
+            int SP = unit.Mp;
+            int room = Math.Min(15, SP - (-40));
+            unit.TakeMpDamage(null, room, timing, DAMAGE_SOURCE_TYPE.BUFF, out int _);
         }
 
         [HarmonyPatch(typeof(BuffModel), nameof(BuffModel.GetMinSpeedAdder))] // patching Class BuffModel, targeting the specific method GetMinSpeedAdder
@@ -43,7 +37,7 @@ namespace GugoPilip
         {
             if (__instance.GetMainKeyword() != Past_Embers) { return; }
             if (!action.Model.HasSkillAsDefaultSkill(action.Skill)) { return; }
-            __result += 10 * 0.01f; 
+            __result += 5 * 0.01f; 
         }
 
         [HarmonyPatch(typeof(BuffModel), nameof(BuffModel.GetAttackLevelAdder))] // patching Class BuffModel, targeting the specific method GetAttackLevelAdder
@@ -56,30 +50,7 @@ namespace GugoPilip
 
         public static bool hasInstance = false;
 
-        [HarmonyPatch(typeof(BattleUnitModel), nameof(BattleUnitModel.RightAfterAnyUnitGetAnyBuff))] // patching Class BattleUnitModel, targeting the specific method RightAfterAnyUnitGetAnyBuff
-        [HarmonyPostfix]
-        private static void InflictExtraBurn(BattleUnitModel receiver, BUFF_UNIQUE_KEYWORD bufKeyword, int stack, int activeRound, BattleUnitModel giverOrNull, ABILITY_SOURCE_TYPE srcType, BATTLE_EVENT_TIMING timing, int overStack, int overTurn)
-        {
-            return;
-            if (giverOrNull.GetUnitID() != Passive_CooledHeart.pilipUnitId) { return; } // simple unit check to see if giver is pilip
-            if (giverOrNull.GetActivatedBuf(Past_Embers) == null) { return; } // return if they dont have buff
-            if (bufKeyword != BUFF_UNIQUE_KEYWORD.Combustion) { return; } // return if not inflicting burn
-            if (receiver.IsFaction(UNIT_FACTION.PLAYER)) { return; }
-            if (hasInstance)
-            {
-                hasInstance = false;
-                return;
-            }
-            else
-            {
-                if (ExtraBurnInflictedThisTurn < 2)
-                {
-                    hasInstance = true;
-                    ExtraBurnInflictedThisTurn += 1;
-                    receiver.AddBuff_Giver(BUFF_UNIQUE_KEYWORD.Combustion, 1, giverOrNull, timing, 0, 0, srcType, null, out _, out _, out _, out _);
-                }
-            }
-        }
+       
 
     }
 }

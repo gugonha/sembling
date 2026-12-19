@@ -8,11 +8,11 @@ using static AbilityEffect_DamageBuffWithDisappear;
 
 namespace GugoPilip
 {
-    internal class Passive_CelloEnsemble
+    internal class Passive_AbladeAblaze
     {
         public static int pilipUnitId = 67128; // gugo, edit this when you recieve the git
         public static bool hasInflictInst = false;
-        public static bool gugoTestLog = true; // set to true for logging stock, left to default for you to test
+        public static bool gugoTestLog = false; // set to true for logging stock, left to default for you to test
         public static bool CheckSinRequirement_Cello()
         {
             SinManager sinMgr = Singleton<SinManager>.Instance;
@@ -42,6 +42,10 @@ namespace GugoPilip
             if (giverOrNull.GetUnitID() != pilipUnitId) { return; } // simple unit check to see if giver is pilip
             if (bufKeyword != BUFF_UNIQUE_KEYWORD.Vibration) { return; } // return if not inflicting tremor
             if (receiver.IsFaction(UNIT_FACTION.PLAYER)) { return; }
+            if (gugoTestLog)
+            {
+                Main.log.LogInfo($"cellopassiveactivated");
+            }
             if (hasInflictInst)
             {
                 hasInflictInst = false;
@@ -50,37 +54,42 @@ namespace GugoPilip
             else
             {
                 hasInflictInst = true;  
-                giverOrNull.AddBuff_Giver(BUFF_UNIQUE_KEYWORD.Combustion, stack/2, giverOrNull, timing, 0, 0, srcType, null, out _, out _, out _, out _); // out _ means out nothing, you can replace if you need the excess for some reason
+                giverOrNull.AddBuff_Giver(BUFF_UNIQUE_KEYWORD.Combustion, stack, giverOrNull, timing, 0, 0, srcType, null, out _, out _, out _, out _);
+                if (gugoTestLog)
+                {
+                    Main.log.LogInfo($"burnbytremorgained: {stack}");
+                }
+                // out _ means out nothing, you can replace if you need the excess for some reason
             }
         }
 
-        [HarmonyPatch(typeof(BattleUnitModel), nameof(BattleUnitModel.GetMinSpeedAdder))] // patching Class BattleUnitModel, targeting the specific method RightAfterAnyUnitGetAnyBuff
-        [HarmonyPrefix]
-        private static void IncreaseMinSpeed(BattleUnitModel __instance, ref int __result)
-        {
-            // the reason that __result and __instance can be used even if this method has no params is because they are unique overloads
-            // as __instance is managed by harmony, and ref is able to just grab a var that exists within the method itself
-            if (!CheckSinRequirement_Cello()) { return; }
-            if (__instance.GetUnitID() != pilipUnitId) { return; } // simple unit check to see if giver is pilip
-            BuffInfo burn = __instance.GetActivatedBuf(BUFF_UNIQUE_KEYWORD.Combustion);
-            if (burn == null) { return; }
-            if (__instance.GetActivatedBuf(BUFF_UNIQUE_KEYWORD.Combustion).GetStack() < 36) { return; }
-            __result += 1; // add 1 min speed
-        }
+        //[HarmonyPatch(typeof(BattleUnitModel), nameof(BattleUnitModel.GetMinSpeedAdder))] // patching Class BattleUnitModel, targeting the specific method RightAfterAnyUnitGetAnyBuff
+        //[HarmonyPrefix]
+        //private static void IncreaseMinSpeed(BattleUnitModel __instance, ref int __result)
+        //{
+        //    // the reason that __result and __instance can be used even if this method has no params is because they are unique overloads
+        //    // as __instance is managed by harmony, and ref is able to just grab a var that exists within the method itself
+        //    if (!CheckSinRequirement_Cello()) { return; }
+        //    if (__instance.GetUnitID() != pilipUnitId) { return; } // simple unit check to see if giver is pilip
+        //    BuffInfo burn = __instance.GetActivatedBuf(BUFF_UNIQUE_KEYWORD.Combustion);
+        //    if (burn == null) { return; }
+        //    if (__instance.GetActivatedBuf(BUFF_UNIQUE_KEYWORD.Combustion).GetStack() < 36) { return; }
+        //    __result += 1; // add 1 min speed
+        //}
 
-        [HarmonyPatch(typeof(BattleUnitModel), nameof(BattleUnitModel.GetMaxSpeedAdder))] // patching Class BattleUnitModel, targeting the specific method RightAfterAnyUnitGetAnyBuff
-        [HarmonyPrefix]
-        private static void IncreaseMaxSpeed(BattleUnitModel __instance, ref int __result)
-        {
-            // the reason that __result and __instance can be used even if this method has no params is because they are unique overloads
-            // as __instance is managed by harmony, and ref is able to just grab a var that exists within the method itself
-            if (!CheckSinRequirement_Cello()) { return; }
-            if (__instance.GetUnitID() != pilipUnitId) { return; } // simple unit check to see if giver is pilip
-            BuffInfo burn = __instance.GetActivatedBuf(BUFF_UNIQUE_KEYWORD.Combustion);
-            if (burn == null) { return; }
-            if (__instance.GetActivatedBuf(BUFF_UNIQUE_KEYWORD.Combustion).GetStack() < 36) { return; }
-            __result += 1; // add 1 min speed
-        }
+        //[HarmonyPatch(typeof(BattleUnitModel), nameof(BattleUnitModel.GetMaxSpeedAdder))] // patching Class BattleUnitModel, targeting the specific method RightAfterAnyUnitGetAnyBuff
+        //[HarmonyPrefix]
+        //private static void IncreaseMaxSpeed(BattleUnitModel __instance, ref int __result)
+        //{
+        //    // the reason that __result and __instance can be used even if this method has no params is because they are unique overloads
+        //    // as __instance is managed by harmony, and ref is able to just grab a var that exists within the method itself
+        //    if (!CheckSinRequirement_Cello()) { return; }
+        //    if (__instance.GetUnitID() != pilipUnitId) { return; } // simple unit check to see if giver is pilip
+        //    BuffInfo burn = __instance.GetActivatedBuf(BUFF_UNIQUE_KEYWORD.Combustion);
+        //    if (burn == null) { return; }
+        //    if (__instance.GetActivatedBuf(BUFF_UNIQUE_KEYWORD.Combustion).GetStack() < 36) { return; }
+        //    __result += 1; // add 1 max speed
+        //}
 
 
         [HarmonyPatch(typeof(SkillModel), nameof(SkillModel.GetAttackDmgMultiplier))] // patching Class SkillModel, targeting the specific method GetAttackDmgMultiplier
