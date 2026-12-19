@@ -32,6 +32,9 @@
   <!-- BepinEx -->
   <ItemGroup>
     <Reference Include="Merged">
+      <HintPath>E:\Downloads HD\lethe\BepInEx\plugins\Lethe.dll</HintPath>
+    </Reference>
+    <Reference Include="Merged">
       <HintPath>..\..\..\..\Desktop\LIMBUS\BepInEx\plugins\Lethe.dll</HintPath>
     </Reference>
     <Reference Include="System.Runtime" />

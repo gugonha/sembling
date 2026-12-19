@@ -47,7 +47,7 @@ namespace GugoPilip
                     dawnFausU = target;
                 }
 
-                if (target.GetUnitID() == Passive_CelloEnsemble.pilipUnitId)
+                if (target.GetUnitID() == Passive_AbladeAblaze.pilipUnitId)
                 {
                     pilip = target;
                 }

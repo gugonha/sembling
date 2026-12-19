@@ -25,7 +25,7 @@ public class Main : BasePlugin
         harmony.PatchAll(typeof(Buff_Overheat));
         harmony.PatchAll(typeof(Buff_RekindledPassion));
         harmony.PatchAll(typeof(Passive_Sunset));
-        harmony.PatchAll(typeof(Passive_CelloEnsemble));
+        harmony.PatchAll(typeof(Passive_AbladeAblaze));
         harmony.PatchAll(typeof(Buff_VanishingMind));
         harmony.PatchAll(typeof(Buff_PastEmbers));
     }

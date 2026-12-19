@@ -40,7 +40,7 @@ namespace GugoPilip
             int dmgToTake = __result;
             int room = Math.Min(dmgToTake, SP - (-40)); // calculate how much SP can be lost before hitting -40
             __instance.TakeMpDamage(null, room, timing, dmgSrcType, out int _);
-            __result = 0;
+            __result = (int)(dmgToTake * 0.35f);
         }
 
     }
